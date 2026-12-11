@@ -1,0 +1,91 @@
+<div class="landing-page">
+  <header class="landing-header">
+    <a class="landing-brand" routerLink="/" [attr.aria-label]="siteName">
+      <span class="brand-mark" aria-hidden="true">日</span>
+      <span>{{ siteName }}</span>
+    </a>
+
+    <nav class="landing-nav" aria-label="Điều hướng trang giới thiệu">
+      <a href="#features">Tính năng</a>
+      <a href="#levels">Lộ trình JLPT</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="login-link" routerLink="/login">Đăng nhập</a>
+      <a class="small-cta" routerLink="/register">Đăng ký <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> KONNICHIWA — XIN CHÀO!</p>
+        <h1>Chạm vào tiếng Nhật,<br /><em>bắt đầu từ hôm nay.</em></h1>
+        <p class="hero-description">
+          {{ tagline }}. Học từ vựng, Kanji và ngữ pháp theo lộ trình JLPT,
+          từng bước nhỏ nhưng vững chắc.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-cta" routerLink="/register">Tạo tài khoản miễn phí <span aria-hidden="true">→</span></a>
+          <a class="secondary-cta" routerLink="/login">Mình đã có tài khoản</a>
+        </div>
+        <div class="hero-note">
+          <span class="note-stars" aria-hidden="true">★★★★★</span>
+          <span>Học theo nhịp độ của riêng bạn</span>
+        </div>
+      </div>
+
+      <div class="hero-art" role="img" aria-label="Minh họa núi Phú Sĩ và mặt trời Nhật Bản">
+        <div class="art-sun"></div>
+        <div class="art-cloud cloud-one"></div>
+        <div class="art-cloud cloud-two"></div>
+        <div class="mountain mountain-back"></div>
+        <div class="mountain mountain-front"></div>
+        <div class="mountain-snow"></div>
+        <span class="art-kanji" aria-hidden="true">日本語</span>
+        <span class="art-caption" aria-hidden="true">一歩ずつ · Từng bước một</span>
+      </div>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MỌI THỨ BẠN CẦN ĐỂ BẮT ĐẦU</p>
+          <h2>Một hành trình, ba mảnh ghép</h2>
+        </div>
+        <p>Học toàn diện, dễ theo dõi và luôn có mục tiêu.</p>
+      </div>
+
+      <div class="feature-grid">
+        @for (feature of features; track feature.title) {
+          <article class="feature-card">
+            <span class="feature-character" aria-hidden="true">{{ feature.character }}</span>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="levels-section" id="levels">
+      <div class="levels-copy">
+        <p class="eyebrow">LỘ TRÌNH JLPT</p>
+        <h2>Từ N5 đến N1,<br />tiến bộ theo cách của bạn.</h2>
+        <p>Bắt đầu từ nền tảng phù hợp và mở rộng kiến thức qua từng cấp độ.</p>
+      </div>
+      <div class="level-list" aria-label="Các cấp độ JLPT">
+        @for (level of levels; track level) {
+          <span class="level-pill">{{ level }}</span>
+        }
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <a class="landing-brand footer-brand" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">日</span>
+      <span>{{ siteName }}</span>
+    </a>
+    <span>{{ tagline }} <span aria-hidden="true">·</span> 一歩ずつ</span>
+  </footer>
+</div>

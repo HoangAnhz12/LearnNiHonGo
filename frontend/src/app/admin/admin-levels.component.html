@@ -1,0 +1,64 @@
+<section class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-eyebrow">QUẢN LÝ NỘI DUNG</span>
+      <h1>Cấp độ JLPT</h1>
+      <p>Chỉ có thể xóa cấp độ chưa được tài khoản hoặc nội dung sử dụng.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) { <div class="admin-alert" role="alert">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="admin-success" role="status">{{ successMessage }}</div> }
+
+  <section class="admin-panel">
+    <h2>{{ editingId === null ? 'Thêm cấp độ' : 'Sửa cấp độ' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="admin-form-grid">
+        <label class="admin-field">Mã cấp độ
+          <input class="admin-input" formControlName="code" placeholder="N5" />
+        </label>
+        <label class="admin-field">Tên hiển thị
+          <input class="admin-input" formControlName="name" placeholder="JLPT N5" />
+        </label>
+        <label class="admin-field admin-field-wide">Mô tả
+          <input class="admin-input" formControlName="description" placeholder="Cấp độ cơ bản" />
+        </label>
+      </div>
+      <div class="admin-toolbar" style="margin-top: 14px">
+        <button class="admin-action-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Đang lưu...' : editingId === null ? 'Thêm cấp độ' : 'Lưu thay đổi' }}
+        </button>
+        @if (editingId !== null) {
+          <button class="admin-secondary-button" type="button" (click)="cancelEdit()">Hủy sửa</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  @if (loading && levels.length === 0) {
+    <div class="admin-loading" role="status">Đang tải cấp độ...</div>
+  } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>MÃ</th><th>TÊN</th><th>MÔ TẢ</th><th>THAO TÁC</th></tr></thead>
+        <tbody>
+          @for (level of levels; track level.id) {
+            <tr>
+              <td><strong>{{ level.code }}</strong></td>
+              <td>{{ level.name }}</td>
+              <td>{{ level.description || '—' }}</td>
+              <td>
+                <div class="admin-toolbar">
+                  <button class="admin-secondary-button" type="button" (click)="edit(level)">Sửa</button>
+                  <button class="admin-danger-button" type="button" (click)="remove(level)">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4">Chưa có cấp độ JLPT.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

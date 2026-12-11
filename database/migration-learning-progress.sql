@@ -1,0 +1,34 @@
+USE nihongo_master;
+
+ALTER TABLE users
+  ADD COLUMN jlpt_level_id BIGINT NULL,
+  ADD CONSTRAINT fk_user_jlpt_level
+    FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id);
+
+CREATE TABLE IF NOT EXISTS user_kanji (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  kanji_id BIGINT NOT NULL,
+  learned BOOLEAN NOT NULL DEFAULT FALSE,
+  learned_count INT NOT NULL DEFAULT 0,
+  last_learned_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_kanji_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_kanji_kanji FOREIGN KEY (kanji_id) REFERENCES kanji(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_kanji (user_id, kanji_id)
+);
+
+CREATE TABLE IF NOT EXISTS user_grammar (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  grammar_id BIGINT NOT NULL,
+  learned BOOLEAN NOT NULL DEFAULT FALSE,
+  learned_count INT NOT NULL DEFAULT 0,
+  last_learned_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_grammar_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_grammar_grammar FOREIGN KEY (grammar_id) REFERENCES grammar(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_grammar (user_id, grammar_id)
+);

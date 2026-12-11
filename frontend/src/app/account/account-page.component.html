@@ -1,0 +1,106 @@
+<section class="account-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">HỒ SƠ CỦA BẠN</span>
+      <h1>Tài khoản & tiến trình</h1>
+      <p>Theo dõi hành trình học tiếng Nhật qua từng mục đã hoàn thành.</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="account-notice notice-error" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadAccount()">Thử lại</button>
+    </div>
+  }
+  @if (successMessage) {
+    <div class="account-notice notice-success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="account-panel loading-panel" role="status">Đang tải thông tin tài khoản...</div>
+  } @else if (profile && progress) {
+    <section class="account-panel profile-panel" aria-labelledby="profile-title">
+      <div class="panel-heading">
+        <span class="panel-icon" aria-hidden="true">学</span>
+        <div>
+          <h2 id="profile-title">Thông tin cá nhân</h2>
+          <p>Thông tin này được lưu cùng tài khoản của bạn.</p>
+        </div>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="saveProfile()">
+        <div class="profile-fields">
+          <label class="profile-field">
+            <span>Họ và tên</span>
+            <input type="text" formControlName="fullName" autocomplete="name" />
+            @if (form.controls.fullName.touched && form.controls.fullName.invalid) {
+              <small class="field-error">Vui lòng nhập tên (tối đa 100 ký tự).</small>
+            }
+          </label>
+          <label class="profile-field">
+            <span>Email</span>
+            <input type="email" [value]="profile.email" readonly />
+            <small class="field-hint">Email đang dùng để đăng nhập.</small>
+          </label>
+          <label class="profile-field">
+            <span>Cấp độ JLPT đang học</span>
+            <select formControlName="learningLevelId">
+              <option [ngValue]="null">Chưa chọn cấp độ</option>
+              @for (level of levels; track level.id) {
+                <option [ngValue]="level.id">{{ level.code }} · {{ level.name }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <button class="save-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Đang lưu...' : 'Lưu thông tin' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="progress-section" aria-labelledby="progress-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">TỔNG QUAN HỌC TẬP</span>
+          <h2 id="progress-title">Tiến trình đã học</h2>
+        </div>
+        <span class="progress-level">
+          {{ profile.learningLevel?.code || 'Chưa chọn JLPT' }}
+        </span>
+      </div>
+
+      <div class="progress-grid">
+        @for (card of progressCards; track card.kind) {
+          <article class="progress-card">
+            <div class="progress-card-heading">
+              <span class="progress-symbol" [class]="'progress-symbol progress-' + card.kind">
+                {{ card.kind === 'vocabulary' ? 'あ' : card.kind === 'kanji' ? '漢' : '文' }}
+              </span>
+              <div>
+                <h3>{{ card.title }}</h3>
+                <p>{{ card.subtitle }}</p>
+              </div>
+            </div>
+            <div class="progress-count">
+              <strong>{{ card.category.learned }}</strong>
+              <span>/ {{ card.category.total }} mục</span>
+              <b>{{ progressPercent(card.category) }}%</b>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-label]="'Tiến trình ' + card.title"
+              [attr.aria-valuenow]="progressPercent(card.category)"
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
+              <span [style.width.%]="progressPercent(card.category)"></span>
+            </div>
+            <a [routerLink]="card.route">Mở danh sách <span aria-hidden="true">→</span></a>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</section>

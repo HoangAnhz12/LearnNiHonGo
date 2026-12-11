@@ -1,0 +1,316 @@
+.account-page {
+  min-height: 65vh;
+}
+
+.page-heading {
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: #a39d8f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.65px;
+}
+
+.page-heading h1 {
+  margin: 8px 0 6px;
+  color: #343a34;
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+.page-heading p,
+.panel-heading p,
+.progress-card-heading p {
+  margin: 0;
+  color: #8d8a80;
+  font-size: 12px;
+}
+
+.account-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.notice-error {
+  border: 1px solid #f0c9c4;
+  background: #fff3f1;
+  color: #a33b32;
+}
+
+.notice-success {
+  border: 1px solid #d6e5cf;
+  background: #f2f7ef;
+  color: #55754a;
+}
+
+.account-notice button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.account-panel,
+.progress-card {
+  border: 1px solid #eeece4;
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.profile-panel {
+  padding: 22px;
+}
+
+.loading-panel {
+  padding: 30px;
+  color: #77796f;
+  font-size: 13px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 21px;
+}
+
+.panel-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eef1e8;
+  color: #758b60;
+  font-family: "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 19px;
+}
+
+.panel-heading h2,
+.section-heading h2 {
+  margin: 0 0 5px;
+  color: #343a34;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.profile-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  color: #53554d;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-field input,
+.profile-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid #e8e5dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #42463e;
+  font: inherit;
+  font-size: 12px;
+}
+
+.profile-field input:focus,
+.profile-field select:focus {
+  border-color: #cf7064;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(211 75 63 / 9%);
+}
+
+.profile-field input[readonly] {
+  background: #f8f6f0;
+  color: #858479;
+}
+
+.profile-field .field-error {
+  color: #b53c34;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.profile-field .field-hint {
+  color: #9c9a90;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.save-button {
+  min-height: 39px;
+  margin-top: 20px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #c7473d;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.save-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.progress-section {
+  margin-top: 31px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.section-heading .eyebrow {
+  display: inline-block;
+  margin-bottom: 7px;
+}
+
+.progress-level {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #f7eee8;
+  color: #bd5548;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.progress-card {
+  padding: 16px;
+}
+
+.progress-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-symbol {
+  display: grid;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #f9eee4;
+  color: #c9824e;
+  font-family: "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 18px;
+}
+
+.progress-symbol.progress-kanji {
+  background: #eef1e8;
+  color: #758b60;
+}
+
+.progress-symbol.progress-grammar {
+  background: #f1edf4;
+  color: #88729b;
+}
+
+.progress-card-heading h3 {
+  margin: 0 0 4px;
+  color: #3a3d36;
+  font-size: 13px;
+}
+
+.progress-card-heading p {
+  font-size: 10px;
+}
+
+.progress-count {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 20px 0 9px;
+  color: #9a998f;
+  font-size: 10px;
+}
+
+.progress-count strong {
+  color: #393d37;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.progress-count b {
+  margin-left: auto;
+  color: #74776d;
+  font-size: 10px;
+}
+
+.progress-track {
+  overflow: hidden;
+  height: 7px;
+  border-radius: 99px;
+  background: #f0eee7;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d98b5f, #c7473d);
+  transition: width 180ms ease;
+}
+
+.progress-card a {
+  display: inline-flex;
+  gap: 7px;
+  margin-top: 13px;
+  color: #a84c40;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.progress-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .profile-fields,
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-panel {
+    padding: 17px;
+  }
+
+  .progress-card {
+    padding: 15px;
+  }
+}

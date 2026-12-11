@@ -1,0 +1,151 @@
+.content-admin-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.bulk-import-button {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #e8e5dc;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #68675e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bulk-import-button:hover {
+  border-color: #d6b7a9;
+  color: #bd4d41;
+}
+
+.bulk-import-modal {
+  width: min(820px, 100%);
+}
+
+.bulk-import-help {
+  margin: -7px 0 16px;
+  color: #77756c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.bulk-level-field {
+  max-width: 320px;
+  margin-bottom: 14px;
+}
+
+.bulk-format {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid #eeece4;
+  border-radius: 9px;
+  background: #f9f8f3;
+  color: #737168;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.bulk-format strong {
+  color: #494b44;
+}
+
+.bulk-format pre {
+  overflow: auto;
+  margin: 0;
+  color: #8b5a48;
+  font-family: Consolas, "Courier New", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bulk-data-field textarea {
+  min-height: 150px;
+  font-family: Consolas, "Courier New", monospace;
+  line-height: 1.55;
+}
+
+.bulk-import-summary {
+  margin-top: 10px;
+  color: #687661;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.bulk-preview {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #eeece4;
+  border-radius: 8px;
+  background: #fff;
+  color: #77756c;
+  font-size: 10px;
+}
+
+.bulk-preview > strong {
+  color: #494b44;
+}
+
+.bulk-preview > div {
+  display: grid;
+  grid-template-columns: 58px minmax(90px, .7fr) minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 5px;
+  border-top: 1px solid #f0eee7;
+}
+
+.bulk-preview > div strong {
+  overflow: hidden;
+  color: #45463f;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulk-preview > div span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulk-errors {
+  max-height: 130px;
+  overflow-y: auto;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid #f0d7d2;
+  border-radius: 8px;
+  background: #fff7f5;
+  color: #aa4038;
+  font-size: 10px;
+}
+
+.bulk-errors p {
+  margin: 4px 0;
+}
+
+@media (max-width: 620px) {
+  .page-heading .content-admin-actions {
+    align-items: end;
+    flex-direction: column-reverse;
+  }
+
+  .page-heading .content-admin-actions .add-button {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+  }
+
+  .bulk-import-button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+}

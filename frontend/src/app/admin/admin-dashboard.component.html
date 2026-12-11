@@ -1,0 +1,87 @@
+<section class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-eyebrow">KHU VỰC QUẢN TRỊ</span>
+      <h1>Quản lý website</h1>
+      <p>Tổng quan người dùng, nội dung và hoạt động học tập.</p>
+    </div>
+    <a class="admin-primary-link" routerLink="/admin/users">Quản lý người dùng <span>→</span></a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="admin-alert" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="admin-text-button" (click)="load()">Thử lại</button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="admin-loading" role="status">Đang tải thống kê...</div>
+  } @else if (summary) {
+    <div class="admin-stat-grid">
+      <article class="admin-stat-card stat-highlight">
+        <span>Tổng tài khoản</span>
+        <strong>{{ summary.totalUsers }}</strong>
+        <small>{{ summary.enabledUsers }} đang hoạt động</small>
+      </article>
+      <article class="admin-stat-card">
+        <span>Quản trị viên</span>
+        <strong>{{ summary.adminUsers }}</strong>
+        <small>{{ summary.learnerUsers }} tài khoản học viên</small>
+      </article>
+      <article class="admin-stat-card">
+        <span>Lượt đánh dấu học</span>
+        <strong>{{ summary.vocabularyLearned + summary.kanjiLearned + summary.grammarLearned }}</strong>
+        <small>Từ vựng, Kanji và ngữ pháp</small>
+      </article>
+      <article class="admin-stat-card">
+        <span>Bài thi</span>
+        <strong>{{ summary.quizzes }}</strong>
+        <small>Ngân hàng bài kiểm tra</small>
+      </article>
+    </div>
+
+    <section class="admin-section">
+      <div class="admin-section-heading">
+        <div>
+          <span class="admin-eyebrow">CÔNG CỤ</span>
+          <h2>Các mục quản trị</h2>
+        </div>
+      </div>
+      <div class="admin-module-grid">
+        <a class="admin-module-card" routerLink="/admin/content/vocabulary">
+          <span class="admin-module-icon">あ</span><strong>Từ vựng</strong><small>Thêm, sửa và xóa nội dung</small><span class="module-arrow">↗</span>
+        </a>
+        <a class="admin-module-card" routerLink="/admin/content/kanji">
+          <span class="admin-module-icon">漢</span><strong>Kanji</strong><small>Quản lý chữ Hán và cách đọc</small><span class="module-arrow">↗</span>
+        </a>
+        <a class="admin-module-card" routerLink="/admin/content/grammar">
+          <span class="admin-module-icon">文</span><strong>Ngữ pháp</strong><small>Quản lý mẫu câu và cách dùng</small><span class="module-arrow">↗</span>
+        </a>
+        <a class="admin-module-card" routerLink="/admin/quizzes">
+          <span class="admin-module-icon">問</span><strong>Bài thi & câu hỏi</strong><small>Quản lý bài kiểm tra và đáp án</small><span class="module-arrow">↗</span>
+        </a>
+        <a class="admin-module-card" routerLink="/admin/levels">
+          <span class="admin-module-icon">級</span><strong>Cấp độ JLPT</strong><small>Quản lý N5 đến N1</small><span class="module-arrow">↗</span>
+        </a>
+        <a class="admin-module-card" routerLink="/admin/settings">
+          <span class="admin-module-icon">⚙</span><strong>Cài đặt website</strong><small>Thông tin, thông báo và đăng ký</small><span class="module-arrow">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-section-heading">
+        <div>
+          <span class="admin-eyebrow">TIẾN TRÌNH HỌC</span>
+          <h2>Hoạt động theo nội dung</h2>
+        </div>
+      </div>
+      <div class="admin-progress-grid">
+        <article><span>Từ vựng</span><strong>{{ summary.vocabularyLearned }}</strong></article>
+        <article><span>Kanji</span><strong>{{ summary.kanjiLearned }}</strong></article>
+        <article><span>Ngữ pháp</span><strong>{{ summary.grammarLearned }}</strong></article>
+      </div>
+    </section>
+  }
+</section>

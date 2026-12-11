@@ -1,0 +1,85 @@
+<section class="welcome-panel">
+  <div class="welcome-copy">
+    <span class="eyebrow"><span class="eyebrow-sparkle">✦</span> HÀNH TRÌNH JLPT CỦA BẠN</span>
+    <h1>こんにちは<span class="welcome-comma">,</span><br />cùng học tiếng Nhật nhé!</h1>
+    <p>Kiến thức vững vàng bắt đầu từ những bước nhỏ mỗi ngày.</p>
+    <a class="primary-button" routerLink="/vocabulary">
+      Bắt đầu học <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="welcome-art" aria-hidden="true">
+    <div class="sun-disc"></div>
+    <div class="art-character">学</div>
+    <span class="art-petal petal-one"></span>
+    <span class="art-petal petal-two"></span>
+    <span class="art-petal petal-three"></span>
+    <span class="art-caption">一歩ずつ</span>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">BẠN ĐANG CÓ GÌ</span>
+      <h2>Kho kiến thức</h2>
+    </div>
+    <span class="section-aside">Nội dung theo cấp độ JLPT</span>
+  </div>
+
+  @if (errorMessage) {
+    <div class="error-banner" role="alert">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="text-button" (click)="loadDashboard()">Thử lại</button>
+    </div>
+  }
+
+  <div class="learning-grid">
+    @for (card of learningCards; track card.kind) {
+      <a class="learning-card" [routerLink]="card.route">
+        <span class="learning-icon" [class]="'learning-icon icon-' + card.kind" aria-hidden="true">{{ card.icon }}</span>
+        <span class="learning-copy">
+          <strong>{{ card.title }}</strong>
+          <small>{{ card.subtitle }}</small>
+        </span>
+        <span class="learning-count">
+          @if (loading) {
+            <span class="count-skeleton" aria-label="Đang tải"></span>
+          } @else {
+            <strong>{{ countFor(card.kind) }}</strong>
+          }
+          <small>mục học</small>
+        </span>
+        <span class="card-arrow" aria-hidden="true">↗</span>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="section-block levels-section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">LỘ TRÌNH HỌC</span>
+      <h2>Các cấp độ JLPT</h2>
+    </div>
+    <span class="level-count">{{ levels.length }} cấp độ</span>
+  </div>
+
+  @if (loading && levels.length === 0) {
+    <div class="levels-loading">Đang tải cấp độ học...</div>
+  } @else if (levels.length > 0) {
+    <div class="level-grid">
+      @for (level of levels; track level.id) {
+        <a class="level-card" [routerLink]="'/vocabulary'" [queryParams]="{ level: level.code }">
+          <span class="level-code">{{ level.code }}</span>
+          <span class="level-copy">
+            <strong>{{ level.name }}</strong>
+            <small>{{ level.description || 'Khám phá nội dung học tập' }}</small>
+          </span>
+          <span class="level-arrow" aria-hidden="true">→</span>
+        </a>
+      }
+    </div>
+  } @else if (!errorMessage) {
+    <div class="empty-levels">Chưa có cấp độ JLPT. Hãy kiểm tra dữ liệu trong cơ sở dữ liệu.</div>
+  }
+</section>

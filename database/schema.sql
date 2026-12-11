@@ -1,0 +1,262 @@
+CREATE DATABASE IF NOT EXISTS nihongo_master
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE nihongo_master;
+
+CREATE TABLE jlpt_levels (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(3) NOT NULL UNIQUE,
+  name VARCHAR(50) NOT NULL,
+  description VARCHAR(255),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE roles (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(30) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE site_settings (
+  id BIGINT PRIMARY KEY,
+  site_name VARCHAR(80) NOT NULL,
+  tagline VARCHAR(255) NOT NULL,
+  announcement VARCHAR(500),
+  registration_open BOOLEAN NOT NULL DEFAULT TRUE,
+  contact_email VARCHAR(255),
+  contact_url VARCHAR(500),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE users (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(100) NOT NULL,
+  avatar_url VARCHAR(500),
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  jlpt_level_id BIGINT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_jlpt_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id)
+);
+
+CREATE TABLE user_roles (
+  user_id BIGINT NOT NULL,
+  role_id BIGINT NOT NULL,
+  PRIMARY KEY (user_id, role_id),
+  CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_roles_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
+
+CREATE TABLE vocabulary (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  jlpt_level_id BIGINT NOT NULL,
+  kanji VARCHAR(100),
+  hiragana VARCHAR(100) NOT NULL,
+  katakana VARCHAR(100),
+  romaji VARCHAR(100),
+  meaning_vi VARCHAR(255) NOT NULL,
+  word_type VARCHAR(50),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_vocabulary_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id),
+  INDEX idx_vocabulary_level (jlpt_level_id),
+  INDEX idx_vocabulary_search (kanji, hiragana, romaji)
+);
+
+CREATE TABLE kanji (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  jlpt_level_id BIGINT NOT NULL,
+  `character` VARCHAR(10) NOT NULL,
+  hiragana VARCHAR(100),
+  on_reading VARCHAR(255),
+  kun_reading VARCHAR(255),
+  meaning_vi VARCHAR(255) NOT NULL,
+  stroke_count INT,
+  radical VARCHAR(100),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_kanji_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id),
+  INDEX idx_kanji_level (jlpt_level_id)
+);
+
+CREATE TABLE grammar (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  jlpt_level_id BIGINT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  structure_text VARCHAR(255),
+  meaning_vi VARCHAR(255) NOT NULL,
+  usage_detail TEXT,
+  similar_patterns VARCHAR(500),
+  distinctions VARCHAR(500),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_grammar_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id),
+  INDEX idx_grammar_level (jlpt_level_id)
+);
+
+CREATE TABLE examples (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  vocabulary_id BIGINT,
+  kanji_id BIGINT,
+  grammar_id BIGINT,
+  japanese_text VARCHAR(500) NOT NULL,
+  hiragana_text VARCHAR(500),
+  meaning_vi VARCHAR(500) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_example_vocabulary FOREIGN KEY (vocabulary_id) REFERENCES vocabulary(id) ON DELETE CASCADE,
+  CONSTRAINT fk_example_kanji FOREIGN KEY (kanji_id) REFERENCES kanji(id) ON DELETE CASCADE,
+  CONSTRAINT fk_example_grammar FOREIGN KEY (grammar_id) REFERENCES grammar(id) ON DELETE CASCADE
+);
+
+CREATE TABLE favorites (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  target_type VARCHAR(30) NOT NULL,
+  target_id BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_favorite_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_favorite (user_id, target_type, target_id)
+);
+
+CREATE TABLE user_vocabulary (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  vocabulary_id BIGINT NOT NULL,
+  learned BOOLEAN NOT NULL DEFAULT FALSE,
+  learned_count INT NOT NULL DEFAULT 0,
+  last_learned_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_vocabulary_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_vocabulary_vocabulary FOREIGN KEY (vocabulary_id) REFERENCES vocabulary(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_vocabulary (user_id, vocabulary_id)
+);
+
+CREATE TABLE user_kanji (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  kanji_id BIGINT NOT NULL,
+  learned BOOLEAN NOT NULL DEFAULT FALSE,
+  learned_count INT NOT NULL DEFAULT 0,
+  last_learned_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_kanji_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_kanji_kanji FOREIGN KEY (kanji_id) REFERENCES kanji(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_kanji (user_id, kanji_id)
+);
+
+CREATE TABLE user_grammar (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  grammar_id BIGINT NOT NULL,
+  learned BOOLEAN NOT NULL DEFAULT FALSE,
+  learned_count INT NOT NULL DEFAULT 0,
+  last_learned_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_user_grammar_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_user_grammar_grammar FOREIGN KEY (grammar_id) REFERENCES grammar(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_grammar (user_id, grammar_id)
+);
+
+CREATE TABLE quizzes (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  jlpt_level_id BIGINT,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  quiz_type VARCHAR(30) NOT NULL,
+  section VARCHAR(30),
+  time_limit_seconds INT,
+  is_mock_test BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_quiz_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id),
+  INDEX idx_quiz_level (jlpt_level_id)
+);
+
+CREATE TABLE questions (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  quiz_id BIGINT,
+  jlpt_level_id BIGINT,
+  question_text TEXT NOT NULL,
+  question_type VARCHAR(30) NOT NULL,
+  explanation TEXT,
+  points INT NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_question_quiz FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE,
+  CONSTRAINT fk_question_level FOREIGN KEY (jlpt_level_id) REFERENCES jlpt_levels(id)
+);
+
+CREATE TABLE answers (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  question_id BIGINT NOT NULL,
+  answer_text VARCHAR(500) NOT NULL,
+  is_correct BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_answer_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE quiz_results (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  quiz_id BIGINT NOT NULL,
+  score DECIMAL(6,2) NOT NULL,
+  total_points INT NOT NULL,
+  correct_answers INT NOT NULL,
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  time_spent_seconds INT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_quiz_result_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_quiz_result_quiz FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE
+);
+
+CREATE TABLE study_history (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  activity_type VARCHAR(30) NOT NULL,
+  target_type VARCHAR(30),
+  target_id BIGINT,
+  activity_detail VARCHAR(255),
+  points INT NOT NULL DEFAULT 0,
+  studied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_study_history_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_study_history_user_date (user_id, studied_at)
+);
+
+CREATE TABLE flashcard_sets (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  description VARCHAR(500),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_flashcard_set_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE flashcards (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  flashcard_set_id BIGINT NOT NULL,
+  front_text VARCHAR(255) NOT NULL,
+  back_hiragana VARCHAR(255),
+  back_meaning VARCHAR(255) NOT NULL,
+  example_text VARCHAR(500),
+  remember_status VARCHAR(20),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_flashcard_set FOREIGN KEY (flashcard_set_id) REFERENCES flashcard_sets(id) ON DELETE CASCADE
+);
+

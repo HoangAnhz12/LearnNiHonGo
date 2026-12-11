@@ -1,0 +1,280 @@
+<section class="content-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">{{ managementMode ? 'QUẢN LÝ NỘI DUNG' : 'THƯ VIỆN HỌC TẬP' }}</span>
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
+    </div>
+    @if (isAdmin) {
+      <div class="content-admin-actions">
+        <button class="bulk-import-button" type="button" (click)="openBulkImport()">
+          Nhập hàng loạt
+        </button>
+        <button class="add-button" type="button" (click)="openCreate()">
+          <span aria-hidden="true">＋</span> Thêm {{ kind === 'vocabulary' ? 'từ vựng' : kind === 'kanji' ? 'Kanji' : 'ngữ pháp' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage || levelsError) {
+    <div class="notice notice-error" role="alert">
+      <span>{{ errorMessage || levelsError }}</span>
+      @if (errorMessage) {
+        <button type="button" class="notice-action" (click)="loadItems()">Thử lại</button>
+      } @else if (levelsError) {
+        <button type="button" class="notice-action" (click)="loadLevels()">Thử lại</button>
+      }
+    </div>
+  }
+  @if (successMessage) {
+    <div class="notice notice-success" role="status">{{ successMessage }}</div>
+  }
+
+  <section class="filter-panel" aria-label="Bộ lọc nội dung">
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        [value]="keyword"
+        placeholder="Tìm tiếng Nhật hoặc nghĩa tiếng Việt..."
+        aria-label="Tìm kiếm nội dung"
+        (input)="onSearchInput($event)"
+        (keydown.enter)="search()"
+      />
+      @if (keyword) {
+        <button class="clear-search" type="button" aria-label="Xóa từ khóa" (click)="keyword = ''; search()">×</button>
+      }
+    </label>
+    <label class="level-select">
+      <span class="sr-only">Lọc theo cấp độ JLPT</span>
+      <select [value]="selectedLevel" (change)="onLevelChange($event)">
+        <option value="">Tất cả cấp độ</option>
+        @for (level of levels; track level.id) {
+          <option [value]="level.code">{{ level.code }} · {{ level.name }}</option>
+        }
+      </select>
+      <span class="select-chevron" aria-hidden="true">⌄</span>
+    </label>
+    <button class="search-button" type="button" (click)="search()">Tìm kiếm</button>
+    <span class="result-count">
+      @if (result) {
+        {{ result.totalElements }} mục
+      } @else {
+        &nbsp;
+      }
+    </span>
+  </section>
+
+  @if (loading && items.length === 0) {
+    <div class="state-card" role="status">
+      <span class="loader" aria-hidden="true"></span>
+      <span>Đang tải {{ title.toLowerCase() }}...</span>
+    </div>
+  } @else if (items.length === 0 && !errorMessage) {
+    <div class="state-card empty-state">
+      <span class="empty-symbol" aria-hidden="true">{{ kind === 'kanji' ? '漢' : kind === 'grammar' ? '文' : 'あ' }}</span>
+      <strong>Chưa tìm thấy nội dung</strong>
+      <span>Thử đổi từ khóa để tìm nội dung phù hợp.</span>
+      @if (isAdmin) {
+        <button class="add-button" type="button" (click)="openCreate()">Thêm nội dung</button>
+      }
+    </div>
+  } @else {
+    @if (loading) {
+      <div class="refresh-message" role="status">Đang cập nhật danh sách...</div>
+    }
+    <div class="items-grid">
+      @for (item of items; track trackItem($index, item)) {
+        <article class="item-card">
+          <div class="item-card-top">
+            <span class="item-symbol" [class.symbol-kanji]="kind === 'kanji'" [class.symbol-grammar]="kind === 'grammar'">
+              {{ itemSymbol(item) }}
+            </span>
+            <span class="level-badge">{{ item.level.code }}</span>
+            @if (isAdmin) {
+              <div class="item-actions">
+                <button type="button" aria-label="Chỉnh sửa" title="Chỉnh sửa" (click)="openEdit(item)">✎</button>
+                <button class="delete-action" type="button" aria-label="Xóa" title="Xóa" (click)="deleteItem(item)">×</button>
+              </div>
+            }
+          </div>
+          <h2>{{ itemTitle(item) }}</h2>
+          @if (itemReading(item)) {
+            <p class="item-reading">{{ itemReading(item) }}</p>
+          }
+          <p class="item-meaning">{{ item.meaningVi || 'Chưa có nghĩa tiếng Việt' }}</p>
+          @if (itemDetails(item).length > 0) {
+            <div class="item-details">
+              @for (detail of itemDetails(item); track detail) {
+                <span>{{ detail }}</span>
+              }
+            </div>
+          }
+          @if (!managementMode) {
+            <button
+              class="progress-toggle"
+              [class.progress-toggle-done]="isLearned(item.id)"
+              type="button"
+              [disabled]="pendingProgressIds.has(item.id)"
+              [attr.aria-pressed]="isLearned(item.id)"
+              (click)="toggleLearned(item)"
+            >
+              @if (pendingProgressIds.has(item.id)) {
+                Đang lưu...
+              } @else if (isLearned(item.id)) {
+                ✓ Đã học
+              } @else {
+                + Đánh dấu đã học
+              }
+            </button>
+          }
+        </article>
+      }
+    </div>
+
+    <div class="pagination">
+      <span>
+        Trang {{ page + 1 }} / {{ pageCount || 1 }}
+        <span class="pagination-total">· {{ result?.totalElements ?? 0 }} mục</span>
+      </span>
+      <div class="pagination-actions">
+        <button type="button" [disabled]="page === 0" (click)="changePage(-1)">← Trước</button>
+        <button type="button" [disabled]="page + 1 >= pageCount" (click)="changePage(1)">Tiếp →</button>
+      </div>
+    </div>
+  }
+</section>
+
+@if (editorOpen) {
+  <div class="modal-backdrop">
+    <section class="editor-modal" role="dialog" aria-modal="true" [attr.aria-label]="editingId === null ? 'Thêm ' + title : 'Chỉnh sửa ' + title">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">{{ editingId === null ? 'THÊM NỘI DUNG' : 'CẬP NHẬT NỘI DUNG' }}</span>
+          <h2>{{ editingId === null ? 'Thêm ' + title.toLowerCase() : 'Chỉnh sửa ' + title.toLowerCase() }}</h2>
+        </div>
+        <button class="modal-close" type="button" aria-label="Đóng" (click)="closeEditor()">×</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <label class="form-field">
+          <span>Cấp độ JLPT <b>*</b></span>
+          <select formControlName="jlptLevelId">
+            @for (level of levels; track level.id) {
+              <option [ngValue]="level.id">{{ level.code }} · {{ level.name }}</option>
+            }
+          </select>
+          @if (form.controls.jlptLevelId.touched && form.controls.jlptLevelId.hasError('required')) {
+            <small class="field-error">Vui lòng chọn cấp độ.</small>
+          }
+        </label>
+
+        <div class="fields-grid">
+          @for (field of fields; track field.key) {
+            <label class="form-field" [class.field-wide]="field.type === 'textarea'">
+              <span>{{ field.label }} @if (field.required) { <b>*</b> }</span>
+              @if (field.type === 'textarea') {
+                <textarea [formControlName]="field.key" [placeholder]="field.placeholder" rows="3"></textarea>
+              } @else {
+                <input [type]="field.type" [formControlName]="field.key" [placeholder]="field.placeholder" [min]="field.type === 'number' ? 1 : null" />
+              }
+              @if (field.required && form.controls[field.key].touched && form.controls[field.key].hasError('required')) {
+                <small class="field-error">Trường này không được để trống.</small>
+              }
+            </label>
+          }
+        </div>
+
+        @if (editorError) {
+          <div class="editor-error" role="alert">{{ editorError }}</div>
+        }
+        <div class="modal-actions">
+          <button class="cancel-button" type="button" [disabled]="saving" (click)="closeEditor()">Hủy</button>
+          <button class="save-button" type="submit" [disabled]="saving">
+            {{ saving ? 'Đang lưu...' : editingId === null ? 'Thêm nội dung' : 'Lưu thay đổi' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (bulkImportOpen) {
+  <div class="modal-backdrop">
+    <section class="editor-modal bulk-import-modal" role="dialog" aria-modal="true" aria-labelledby="bulk-import-title">
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">NHẬP DỮ LIỆU TỪ EXCEL</span>
+          <h2 id="bulk-import-title">Nhập hàng loạt {{ title.toLowerCase() }}</h2>
+        </div>
+        <button class="modal-close" type="button" aria-label="Đóng" [disabled]="bulkSaving" (click)="closeBulkImport()">×</button>
+      </div>
+
+      <p class="bulk-import-help">
+        Sao chép các hàng trong Excel rồi dán vào ô bên dưới. Các cột cách nhau bằng tab; trường tùy chọn để trống nhưng vẫn giữ tab.
+        Có thể chọn một cấp độ chung hoặc thêm mã N5/N4... ở đầu từng dòng.
+      </p>
+
+      <label class="form-field bulk-level-field">
+        <span>Cấp độ mặc định</span>
+        <select [value]="bulkLevelId ?? ''" (change)="onBulkLevelChange($event)">
+          <option value="">Chọn cấp độ (nếu không ghi mã ở từng dòng)</option>
+          @for (level of levels; track level.id) {
+            <option [value]="level.id">{{ level.code }} · {{ level.name }}</option>
+          }
+        </select>
+      </label>
+
+      <div class="bulk-format">
+        <strong>Thứ tự cột:</strong>
+        <span>{{ bulkColumns.join(' → ') }}</span>
+        <small>Dòng ví dụ:</small>
+        <pre>{{ bulkExample }}</pre>
+      </div>
+
+      <label class="form-field bulk-data-field">
+        <span>Dữ liệu dán</span>
+        <textarea
+          rows="8"
+          [value]="bulkInput"
+          [disabled]="bulkSaving"
+          placeholder="Dán nhiều dòng từ Excel tại đây..."
+          (input)="onBulkInput($event)"
+        ></textarea>
+      </label>
+
+      @if (bulkInput.trim()) {
+        <div class="bulk-import-summary" role="status">
+          Hợp lệ: {{ bulkPayloads.length }} dòng
+          @if (bulkErrors.length > 0) { · Có {{ bulkErrors.length }} lỗi }
+        </div>
+      }
+      @if (bulkPreviewRows.length > 0) {
+        <div class="bulk-preview">
+          <strong>Xem trước{{ bulkPayloads.length > bulkPreviewRows.length ? ' (5 dòng đầu)' : '' }}</strong>
+          @for (row of bulkPreviewRows; track row.line) {
+            <div><span>Dòng {{ row.line }}</span><strong>{{ row.title }}</strong><span>{{ row.meaning }}</span></div>
+          }
+        </div>
+      }
+      @if (bulkErrors.length > 0) {
+        <div class="bulk-errors" role="alert">
+          @for (error of bulkErrors.slice(0, 10); track error) {
+            <p>{{ error }}</p>
+          }
+          @if (bulkErrors.length > 10) {
+            <p>...còn {{ bulkErrors.length - 10 }} lỗi khác.</p>
+          }
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button class="cancel-button" type="button" [disabled]="bulkSaving" (click)="closeBulkImport()">Hủy</button>
+        <button class="save-button" type="button" [disabled]="!bulkReadyToSave" (click)="saveBulkImport()">
+          {{ bulkSaving ? 'Đang nhập...' : 'Nhập ' + bulkPayloads.length + ' dòng' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}

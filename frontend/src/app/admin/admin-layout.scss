@@ -1,0 +1,328 @@
+.admin-shell {
+  min-height: 100vh;
+  background: #f5f6f4;
+  color: #333a37;
+}
+
+.admin-sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 264px;
+  flex-direction: column;
+  padding: 24px 16px 18px;
+  background: #252e2c;
+  color: #f7f5ef;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 22px;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-brand-mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #d34b3f;
+  color: #fff;
+  font-family: "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.admin-brand > span:last-child,
+.admin-profile-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.admin-brand strong {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-brand small {
+  color: #a7b0aa;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-sidebar-label {
+  margin: 26px 10px 10px;
+  color: #9da8a1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.admin-nav {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-nav-link {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #c1c8c2;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.admin-nav-link:hover {
+  background: rgb(255 255 255 / 7%);
+  color: #fff;
+}
+
+.admin-nav-link-active {
+  border-color: rgb(255 255 255 / 8%);
+  background: #36413c;
+  color: #fff;
+}
+
+.admin-nav-icon {
+  display: grid;
+  width: 23px;
+  place-items: center;
+  color: #e19a78;
+  font-family: "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 16px;
+}
+
+.admin-sidebar-bottom {
+  margin-top: auto;
+}
+
+.admin-learning-link {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 9px;
+  color: #e4e6df;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.admin-learning-link:hover {
+  background: rgb(255 255 255 / 7%);
+}
+
+.admin-learning-link span {
+  color: #e19a78;
+  font-family: "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 16px;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 3px 2px;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.admin-profile-avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7e9df;
+  color: #4a6155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-profile-copy strong {
+  overflow: hidden;
+  color: #f3f2eb;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-profile-copy small {
+  color: #a7b0aa;
+  font-size: 9px;
+}
+
+.admin-logout {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #c1c8c2;
+  cursor: pointer;
+  font-size: 19px;
+}
+
+.admin-logout-error {
+  margin: 7px 4px 0;
+  color: #ffb6aa;
+  font-size: 10px;
+}
+
+.admin-main {
+  min-height: 100vh;
+  margin-left: 264px;
+}
+
+.admin-topbar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 clamp(22px, 4vw, 54px);
+  border-bottom: 1px solid #e8eae5;
+  background: rgb(255 255 252 / 95%);
+  backdrop-filter: blur(12px);
+}
+
+.admin-topbar-title {
+  display: grid;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.admin-topbar-title span {
+  color: #999f98;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.admin-topbar-title strong {
+  color: #343c37;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-role-badge {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid #e7e9e3;
+  border-radius: 20px;
+  background: #fff;
+  color: #69736b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.admin-role-badge span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #79a36a;
+}
+
+.admin-content {
+  width: min(1460px, 100%);
+  min-height: calc(100vh - 112px);
+  margin: 0 auto;
+  padding: 32px clamp(20px, 3.5vw, 48px);
+}
+
+.admin-footer {
+  padding: 0 24px 20px;
+  color: #a0a49d;
+  font-size: 9px;
+  text-align: center;
+}
+
+.admin-footer span {
+  padding: 0 5px;
+  color: #d34b3f;
+}
+
+.admin-menu-toggle,
+.admin-mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+  }
+
+  .admin-sidebar.admin-sidebar-open {
+    transform: translateX(0);
+  }
+
+  .admin-mobile-backdrop {
+    position: fixed;
+    z-index: 15;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgb(27 32 28 / 45%);
+  }
+
+  .admin-main {
+    margin-left: 0;
+  }
+
+  .admin-topbar {
+    min-height: 64px;
+    justify-content: flex-start;
+    padding: 0 16px;
+  }
+
+  .admin-menu-toggle {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    align-content: center;
+    gap: 4px;
+    padding: 7px;
+    border: 1px solid #e3e6e0;
+    border-radius: 9px;
+    background: #fff;
+  }
+
+  .admin-menu-toggle span {
+    height: 2px;
+    border-radius: 2px;
+    background: #515c55;
+  }
+
+  .admin-role-badge {
+    margin-left: auto;
+  }
+
+  .admin-content {
+    padding: 24px 16px;
+  }
+}

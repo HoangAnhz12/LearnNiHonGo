@@ -1,0 +1,46 @@
+<section class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-eyebrow">QUẢN LÝ WEBSITE</span>
+      <h1>Cài đặt website</h1>
+      <p>Thay đổi thương hiệu, thông báo, đăng ký và thông tin hỗ trợ.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) { <div class="admin-alert" role="alert">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="admin-success" role="status">{{ successMessage }}</div> }
+  @if (loading) {
+    <div class="admin-loading" role="status">Đang tải cài đặt...</div>
+  } @else if (settingsLoaded) {
+    <form class="admin-panel" [formGroup]="form" (ngSubmit)="save()">
+      <div class="admin-form-grid">
+        <label class="admin-field">Tên website
+          <input class="admin-input" formControlName="siteName" />
+        </label>
+        <label class="admin-field">Mô tả ngắn
+          <input class="admin-input" formControlName="tagline" />
+        </label>
+        <label class="admin-field admin-field-wide">Thông báo hiển thị trên trang học
+          <textarea class="admin-textarea" formControlName="announcement" rows="3" placeholder="Để trống nếu không có thông báo"></textarea>
+        </label>
+        <label class="admin-field">Email hỗ trợ
+          <input class="admin-input" type="email" formControlName="contactEmail" />
+        </label>
+        <label class="admin-field">Liên kết hỗ trợ (HTTP/HTTPS)
+          <input class="admin-input" type="url" formControlName="contactUrl" placeholder="https://..." />
+        </label>
+        <label class="admin-checkbox admin-field-wide">
+          <input type="checkbox" formControlName="registrationOpen" />
+          Cho phép đăng ký tài khoản mới
+        </label>
+      </div>
+      <div class="admin-toolbar" style="margin-top: 16px">
+        <button class="admin-action-button" type="submit" [disabled]="saving">
+          {{ saving ? 'Đang lưu...' : 'Lưu cài đặt' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <button class="admin-secondary-button" type="button" (click)="load()">Tải lại cài đặt</button>
+  }
+</section>

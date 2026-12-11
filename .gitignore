@@ -1,0 +1,12 @@
+target/
+.angular/
+node_modules/
+dist/
+.env
+/backend/.env
+application-local.properties
+*.log
+.idea/
+.vscode/
+*.iml
+

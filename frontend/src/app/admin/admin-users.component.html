@@ -1,0 +1,87 @@
+<section class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-eyebrow">QUẢN LÝ WEBSITE</span>
+      <h1>Tài khoản người dùng</h1>
+      <p>Tìm tài khoản, thay đổi vai trò hoặc tạm khóa quyền đăng nhập.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="admin-alert" role="alert">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="admin-success" role="status">{{ successMessage }}</div>
+  }
+
+  <div class="admin-toolbar">
+    <input
+      class="admin-input"
+      style="max-width: 360px"
+      type="search"
+      [value]="searchText"
+      placeholder="Tìm theo tên hoặc email"
+      (input)="searchText = $any($event.target).value"
+      (keydown.enter)="search()"
+    />
+    <button class="admin-action-button" type="button" (click)="search()">Tìm kiếm</button>
+  </div>
+
+  @if (loading && !result) {
+    <div class="admin-loading" role="status">Đang tải tài khoản...</div>
+  } @else if (result) {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>TÀI KHOẢN</th>
+            <th>CẤP ĐỘ</th>
+            <th>VAI TRÒ</th>
+            <th>TRẠNG THÁI</th>
+            <th>THAO TÁC</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of result.items; track user.id) {
+            <tr>
+              <td><strong>{{ user.fullName }}</strong><br />{{ user.email }}</td>
+              <td>{{ user.learningLevel || 'Chưa chọn' }}</td>
+              <td>
+                <select
+                  class="admin-select"
+                  [value]="roleOf(user)"
+                  [disabled]="isCurrentUser(user) || pendingId === user.id"
+                  (change)="updateRole(user, $event)"
+                  aria-label="Vai trò tài khoản"
+                >
+                  <option value="ROLE_USER">Học viên</option>
+                  <option value="ROLE_ADMIN">Quản trị viên</option>
+                </select>
+              </td>
+              <td>{{ user.enabled ? 'Đang hoạt động' : 'Đã khóa' }}</td>
+              <td>
+                <button
+                  class="admin-secondary-button"
+                  type="button"
+                  [disabled]="isCurrentUser(user) || pendingId === user.id"
+                  (click)="toggleEnabled(user)"
+                >
+                  {{ pendingId === user.id ? 'Đang lưu...' : user.enabled ? 'Khóa' : 'Mở khóa' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Không tìm thấy tài khoản.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-pagination">
+      <span>Trang {{ page + 1 }} / {{ result.totalPages || 1 }} · {{ result.totalElements }} tài khoản</span>
+      <div class="admin-toolbar">
+        <button class="admin-secondary-button" type="button" [disabled]="page === 0 || loading" (click)="changePage(-1)">Trước</button>
+        <button class="admin-secondary-button" type="button" [disabled]="result.last || loading" (click)="changePage(1)">Tiếp</button>
+      </div>
+    </div>
+  }
+</section>

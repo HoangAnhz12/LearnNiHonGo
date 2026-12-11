@@ -1,0 +1,74 @@
+@use './app/admin/admin-layout';
+@use './app/content/content-bulk';
+
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  background: #f8f7f2;
+  color: #333832;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(211 75 63 / 32%);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #f5d6cd;
+}
+
+.content-page .progress-toggle {
+  min-height: 31px;
+  margin-top: 13px;
+  padding: 0 10px;
+  border: 1px solid #e8e5dc;
+  border-radius: 7px;
+  background: #fffefa;
+  color: #77796f;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.content-page .progress-toggle:hover:not(:disabled) {
+  border-color: #d7bdad;
+  color: #b94a3f;
+}
+
+.content-page .progress-toggle.progress-toggle-done {
+  border-color: #d6e5cf;
+  background: #f2f7ef;
+  color: #55754a;
+}
+
+.content-page .progress-toggle:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

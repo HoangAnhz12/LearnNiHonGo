@@ -1,0 +1,158 @@
+<section class="admin-page">
+  <header class="admin-heading">
+    <div>
+      <span class="admin-eyebrow">NGÂN HÀNG ĐỀ</span>
+      <h1>Bài thi & câu hỏi</h1>
+      <p>Tạo bài thi, quản lý câu hỏi trắc nghiệm và đáp án đúng.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) { <div class="admin-alert" role="alert">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="admin-success" role="status">{{ successMessage }}</div> }
+
+  @if (loading && quizzes.length === 0) {
+    <div class="admin-loading" role="status">Đang tải bài thi...</div>
+  } @else {
+    <section class="admin-panel">
+      <h2>{{ editingQuizId === null ? 'Tạo bài thi' : 'Sửa bài thi' }}</h2>
+      <form [formGroup]="quizForm" (ngSubmit)="saveQuiz()">
+        <div class="admin-form-grid">
+          <label class="admin-field">Tên bài thi
+            <input class="admin-input" formControlName="title" placeholder="JLPT N5 - Từ vựng" />
+          </label>
+          <label class="admin-field">Cấp độ
+            <select class="admin-select" formControlName="jlptLevelId">
+              <option [ngValue]="null">Không gắn cấp độ</option>
+              @for (level of levels; track level.id) {
+                <option [ngValue]="level.id">{{ level.code }} · {{ level.name }}</option>
+              }
+            </select>
+          </label>
+          <label class="admin-field">Loại bài thi
+            <select class="admin-select" formControlName="quizType">
+              <option value="VOCABULARY">Từ vựng</option>
+              <option value="GRAMMAR">Ngữ pháp</option>
+              <option value="READING">Đọc hiểu</option>
+              <option value="LISTENING">Nghe hiểu</option>
+              <option value="MIXED">Tổng hợp</option>
+            </select>
+          </label>
+          <label class="admin-field">Phần thi
+            <input class="admin-input" formControlName="section" placeholder="VOCABULARY" />
+          </label>
+          <label class="admin-field">Thời gian (giây)
+            <input class="admin-input" type="number" min="1" formControlName="timeLimitSeconds" />
+          </label>
+          <label class="admin-checkbox">
+            <input type="checkbox" formControlName="mockTest" /> Đề thi thử
+          </label>
+          <label class="admin-field admin-field-wide">Mô tả
+            <textarea class="admin-textarea" formControlName="description"></textarea>
+          </label>
+        </div>
+        <div class="admin-toolbar" style="margin-top: 14px">
+          <button class="admin-action-button" type="submit" [disabled]="savingQuiz">
+            {{ savingQuiz ? 'Đang lưu...' : editingQuizId === null ? 'Tạo bài thi' : 'Lưu bài thi' }}
+          </button>
+          @if (editingQuizId !== null) {
+            <button class="admin-secondary-button" type="button" (click)="cancelQuizEdit()">Hủy sửa</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>BÀI THI</th><th>CẤP ĐỘ</th><th>CÂU HỎI</th><th>THAO TÁC</th></tr></thead>
+        <tbody>
+          @for (quiz of quizzes; track quiz.id) {
+            <tr>
+              <td><strong>{{ quiz.title }}</strong><br />{{ quiz.quizType }} · {{ quiz.mockTest ? 'Đề thử' : 'Luyện tập' }}</td>
+              <td>{{ quiz.jlptLevelCode || '—' }}</td>
+              <td>{{ quiz.questionCount }}</td>
+              <td>
+                <div class="admin-toolbar">
+                  <button class="admin-secondary-button" type="button" (click)="selectQuiz(quiz)">Câu hỏi</button>
+                  <button class="admin-secondary-button" type="button" (click)="editQuiz(quiz)">Sửa</button>
+                  <button class="admin-danger-button" type="button" (click)="removeQuiz(quiz)">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4">Chưa có bài thi.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedQuiz) {
+      <section class="admin-section">
+        <div class="admin-section-heading">
+          <div>
+            <span class="admin-eyebrow">CÂU HỎI</span>
+            <h2>{{ selectedQuiz.title }}</h2>
+          </div>
+        </div>
+        <form class="admin-panel" [formGroup]="questionForm" (ngSubmit)="saveQuestion()">
+          <h3>{{ editingQuestionId === null ? 'Thêm câu hỏi trắc nghiệm' : 'Sửa câu hỏi' }}</h3>
+          <div class="admin-form-grid">
+            <label class="admin-field admin-field-wide">Nội dung câu hỏi
+              <textarea class="admin-textarea" formControlName="questionText" rows="3"></textarea>
+            </label>
+            <label class="admin-field">Đáp án A
+              <input class="admin-input" formControlName="answerA" />
+            </label>
+            <label class="admin-field">Đáp án B
+              <input class="admin-input" formControlName="answerB" />
+            </label>
+            <label class="admin-field">Đáp án C
+              <input class="admin-input" formControlName="answerC" />
+            </label>
+            <label class="admin-field">Đáp án D
+              <input class="admin-input" formControlName="answerD" />
+            </label>
+            <label class="admin-field">Đáp án đúng
+              <select class="admin-select" formControlName="correctAnswer">
+                <option value="A">A</option><option value="B">B</option>
+                <option value="C">C</option><option value="D">D</option>
+              </select>
+            </label>
+            <label class="admin-field">Điểm
+              <input class="admin-input" type="number" min="1" formControlName="points" />
+            </label>
+            <label class="admin-field admin-field-wide">Giải thích
+              <textarea class="admin-textarea" formControlName="explanation"></textarea>
+            </label>
+          </div>
+          <div class="admin-toolbar" style="margin-top: 14px">
+            <button class="admin-action-button" type="submit" [disabled]="savingQuestion">
+              {{ savingQuestion ? 'Đang lưu...' : editingQuestionId === null ? 'Thêm câu hỏi' : 'Lưu câu hỏi' }}
+            </button>
+            @if (editingQuestionId !== null) {
+              <button class="admin-secondary-button" type="button" (click)="cancelQuestionEdit()">Hủy sửa</button>
+            }
+          </div>
+        </form>
+        <div class="admin-question-list">
+          @for (question of questions; track question.id) {
+            <article class="admin-question">
+              <p>{{ question.questionText }}</p>
+              @for (answer of question.answers; track answer.id) {
+                <small [class.admin-correct-answer]="answer.correct">
+                  {{ answer.correct ? '✓ ' : '○ ' }}{{ answer.answerText }}
+                </small>
+              }
+              @if (question.explanation) { <small>Giải thích: {{ question.explanation }}</small> }
+              <div class="admin-toolbar" style="margin-top: 8px">
+                <button class="admin-secondary-button" type="button" (click)="editQuestion(question)">Sửa</button>
+                <button class="admin-danger-button" type="button" (click)="removeQuestion(question)">Xóa</button>
+              </div>
+            </article>
+          } @empty {
+            <div class="admin-empty">Bài thi chưa có câu hỏi.</div>
+          }
+        </div>
+      </section>
+    }
+  }
+</section>
